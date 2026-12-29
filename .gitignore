@@ -1,0 +1,5 @@
+backend/target/
+firmware/IoTRaf/build/
+firmware/IoTRaf/sdkconfig
+firmware/IoTRaf/sdkconfig.old
+firmware/IoTRaf/managed_components/

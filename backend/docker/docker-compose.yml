@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: iotraf-parking-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iotraf_parking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: parking_local_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - iotraf_parking_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d iotraf_parking"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  iotraf_parking_data:

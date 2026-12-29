@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10191e">
+  <title>IoTRaf — Parking Control</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Bočna navigacija">
+      <a class="rail-logo" href="#overview" aria-label="IoTRaf početna">P<span>.</span></a>
+      <nav class="rail-nav">
+        <a class="rail-link selected" href="#overview" aria-label="Kontrolni centar" title="Kontrolni centar"><span>▦</span></a>
+        <a class="rail-link" href="#sensors" aria-label="Senzori" title="Senzori"><span>⌁</span></a>
+        <a class="rail-link" href="#activity" aria-label="Događaji" title="Događaji"><span>≡</span></a>
+      </nav>
+      <div class="rail-bottom"><span class="rail-version">v1.0</span></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-name">IoTRaf</span>
+          <span class="brand-divider"></span>
+          <span class="brand-product">PARKING CONTROL</span>
+        </div>
+        <div class="topbar-right">
+          <div class="system-state" title="Veza sa Spring Boot backendom">
+            <span id="connectionDot" class="connection-dot"></span>
+            <span id="connectionText">Provera sistema</span>
+          </div>
+          <span class="topbar-date" id="currentDate">—</span>
+          <button id="refreshButton" class="refresh-button" type="button"><span>↻</span> Osveži</button>
+        </div>
+      </header>
+
+      <main id="overview" class="main-content">
+        <section class="intro-row">
+          <div>
+            <p class="kicker"><span class="kicker-line"></span> SMART PARKING / NADZOR</p>
+            <h1>Kontrolni centar</h1>
+            <p class="intro-copy">Pregled parking mesta, senzora i automatske rampe u realnom vremenu.</p>
+          </div>
+          <div class="update-stamp">
+            <span class="stamp-label">POSLEDNJE AŽURIRANJE</span>
+            <strong id="lastRefresh">—</strong>
+          </div>
+        </section>
+
+        <section class="live-layout" aria-label="Stanje parkinga uživo">
+          <article class="garage-panel">
+            <div class="panel-topline">
+              <div>
+                <span class="panel-index">01 / LIVE VIEW</span>
+                <h2>Parking zona <span class="zone-number">P-01</span></h2>
+              </div>
+              <span id="stateBadge" class="state-tag state-muted"><i></i> NEMA PODATAKA</span>
+            </div>
+
+            <div id="garageScene" class="garage-scene state-empty">
+              <div class="scene-wall"></div>
+              <div class="scene-back-label">IO TRAF · PARKING ZONA 01</div>
+              <div class="scene-light light-one"></div>
+              <div class="scene-light light-two"></div>
+              <div class="scene-road">
+                <div class="road-dashes"></div>
+                <div class="road-edge edge-top"></div>
+                <div class="road-edge edge-bottom"></div>
+              </div>
+              <div class="parking-bay">
+                <span class="bay-label">P 01</span>
+                <span class="bay-corner bay-a"></span><span class="bay-corner bay-b"></span>
+                <span class="bay-corner bay-c"></span><span class="bay-corner bay-d"></span>
+                <span class="bay-center-mark">P</span>
+              </div>
+              <div class="entry-label"><span class="entry-arrow">↓</span> ULAZ</div>
+              <div class="sensor-beam"><span></span><small>ULTRAZVUČNI SENZOR</small></div>
+              <div class="barrier" id="barrierVisual">
+                <span class="barrier-post"><i></i></span>
+                <span class="barrier-arm"><b></b><b></b><b></b><b></b></span>
+              </div>
+              <div id="parkingCar" class="parking-car" aria-hidden="true">
+                <svg viewBox="0 0 180 92">
+                  <ellipse class="car-shadow" cx="91" cy="79" rx="72" ry="8"/>
+                  <path class="car-body" d="M15 57 21 40q3-9 14-12l25-6 15-17q4-4 12-4h32q10 0 17 9l15 19 12 4q7 3 8 11l2 17q0 10-12 11H25Q13 72 13 63z"/>
+                  <path class="car-glass" d="m67 23 13-15q3-3 9-3h30q7 0 12 7l12 16H62z"/>
+                  <path class="car-glass car-glass-front" d="m50 28 12-3 16-17-15 2-18 16z"/>
+                  <path class="car-highlight" d="m24 45 15-3v10l-17 2z"/>
+                  <path class="car-tail" d="m153 43 13 3 2 9-15-2z"/>
+                  <path class="car-door" d="m62 31-6 34m57-35 5 34"/>
+                  <circle class="car-wheel" cx="48" cy="68" r="13"/><circle class="car-wheel-core" cx="48" cy="68" r="5"/>
+                  <circle class="car-wheel" cx="137" cy="68" r="13"/><circle class="car-wheel-core" cx="137" cy="68" r="5"/>
+                </svg>
+              </div>
+              <div class="scene-state-note"><span class="pulse-dot"></span><span id="sceneMessage">Čeka se signal kontrolera…</span></div>
+              <div class="scene-coordinate">GATE A <span>•</span> SENSOR 01</div>
+            </div>
+
+            <div class="scene-legend">
+              <span><i class="legend-free"></i> Slobodno</span>
+              <span><i class="legend-moving"></i> U pokretu</span>
+              <span><i class="legend-busy"></i> Zauzeto</span>
+              <span><i class="legend-gate"></i> Rampa otvorena</span>
+            </div>
+          </article>
+
+          <aside class="live-side">
+            <article class="condition-panel">
+              <div class="panel-index">02 / TRENUTNO STANJE</div>
+              <div class="condition-heading">
+                <div>
+                  <span class="micro-label">PARKING STATUS</span>
+                  <h2 id="stateValue">Nema podataka</h2>
+                </div>
+                <div class="condition-icon" id="conditionIcon">P</div>
+              </div>
+              <p id="deviceName" class="device-id">IoTRaf kontroler · čeka se uređaj</p>
+              <div class="side-divider"></div>
+              <div class="telemetry-row"><span><i class="telemetry-icon ir-icon">IR</i> IR detekcija</span><strong id="irValue">—</strong></div>
+              <div class="telemetry-row"><span><i class="telemetry-icon us-icon">US</i> Udaljenost</span><strong id="distanceValue">—</strong></div>
+              <div class="telemetry-row"><span><i class="telemetry-icon gate-icon">↥</i> Rampa</span><strong id="gateValue">—</strong></div>
+              <div class="telemetry-row"><span><i class="telemetry-icon net-icon">●</i> Kontroler</span><strong id="deviceOnline">—</strong></div>
+              <div class="signal-time"><span>Poslednji signal</span><strong id="deviceLastSeen">—</strong></div>
+            </article>
+
+            <article class="billing-panel">
+              <div class="billing-top"><span class="panel-index">03 / NAPLATA</span><span class="billing-currency">RSD</span></div>
+              <span class="micro-label">TRENUTNI IZNOS</span>
+              <div class="price-line"><strong id="currentCost">0</strong><span>RSD</span></div>
+              <div class="billing-divider"></div>
+              <div class="billing-details">
+                <div><span>Vreme parkiranja</span><strong id="currentDuration">—</strong></div>
+                <div><span>Cena po minutu</span><strong id="priceRate">10 RSD</strong></div>
+              </div>
+            </article>
+          </aside>
+        </section>
+
+        <section class="metric-strip" aria-label="Statistika sistema">
+          <div class="metric-item"><span class="metric-symbol symbol-total">▦</span><div><span class="metric-label">Uređaji</span><strong id="totalDevices">0</strong></div><small>UKUPNO</small></div>
+          <div class="metric-item"><span class="metric-symbol symbol-busy">●</span><div><span class="metric-label">Zauzeta mesta</span><strong id="occupiedDevices">0</strong></div><small>ZAUZETO</small></div>
+          <div class="metric-item"><span class="metric-symbol symbol-free">○</span><div><span class="metric-label">Slobodna mesta</span><strong id="freeDevices">0</strong></div><small>SLOBODNO</small></div>
+          <div class="metric-item"><span class="metric-symbol symbol-gate">↗</span><div><span class="metric-label">Otvorene rampe</span><strong id="openGates">0</strong></div><small>RAMPA</small></div>
+          <div class="metric-item"><span class="metric-symbol symbol-online">⌁</span><div><span class="metric-label">Online uređaji</span><strong id="onlineDevices">0</strong></div><small>POVEZANO</small></div>
+        </section>
+
+        <section class="lower-grid">
+          <article class="data-panel chart-panel" id="sensors">
+            <div class="section-heading">
+              <div><span class="panel-index">04 / SENZORI</span><h2>Ultrazvučno merenje</h2><p>Promena udaljenosti tokom rada parking sistema.</p></div>
+              <div class="chart-readout"><strong id="chartCurrent">—</strong><span>cm</span></div>
+            </div>
+            <div class="chart-area"><canvas id="distanceChart" role="img" aria-label="Grafikon udaljenosti ultrazvučnog senzora"></canvas><div id="chartEmpty" class="chart-empty">Grafikon će se prikazati nakon prvih očitavanja.</div></div>
+            <div class="chart-foot"><span><i class="chart-line-key"></i> Udaljenost</span><span><i class="chart-limit-key"></i> Zona detekcije: 15 cm</span><span id="chartSamples">0 merenja</span></div>
+          </article>
+
+          <article class="data-panel session-panel">
+            <div class="section-heading"><div><span class="panel-index">05 / POSLEDNJA SESIJA</span><h2>Pregled parkiranja</h2><p>Podaci poslednjeg završenog parkiranja.</p></div></div>
+            <div class="session-visual"><div class="session-ring"><span>✓</span></div><div><span class="micro-label">POSLEDNJE PARKIRANJE</span><strong id="lastDuration">—</strong><small>Ukupno trajanje</small></div></div>
+            <div class="session-total"><span>Naplaćeno</span><strong id="lastCost">—</strong></div>
+            <div class="session-note">Iznos se obračunava automatski tokom boravka vozila na parking mestu.</div>
+          </article>
+        </section>
+
+        <section class="activity-panel" id="activity">
+          <div class="activity-heading"><div><span class="panel-index">06 / DNEVNIK SISTEMA</span><h2>Poslednje aktivnosti</h2><p>Ulazak, promene stanja rampe i završena parkiranja.</p></div><span id="eventCount" class="activity-counter">0 DOGAĐAJA</span></div>
+          <div id="eventsList" class="activity-list"><div class="activity-empty">Još nema zabeleženih aktivnosti.</div></div>
+        </section>
+
+        <footer class="footer"><span><b>IoTRaf</b> · Smart Parking</span><span>ESP-IDF 6.1 &nbsp; / &nbsp; Spring Boot &nbsp; / &nbsp; PostgreSQL</span></footer>
+      </main>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
